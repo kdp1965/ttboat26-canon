@@ -43,7 +43,8 @@ VERILOG_SOURCES += $(PWD)/gl_cells_lib.v
 VERILOG_SOURCES += $(PWD)/gl_timescale.v
 
 # this gets copied in by the GDS action workflow
-VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
+GL_NETLIST ?= $(PWD)/gate_level_netlist.v
+VERILOG_SOURCES += $(GL_NETLIST)
 
 endif
 
