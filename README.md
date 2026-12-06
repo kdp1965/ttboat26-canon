@@ -4,7 +4,24 @@
 
 This project plays Pachelbel's Canon, along with accompanying Tiny Tapeout themed visuals in 800x600 SVGA (DMT mode 8).
 
-It is built locally using a [slightly tweaked version of Openlane 2](https://github.com/MichaelBell/openlane2/tree/cts-clock-control) in order to avoid excess clock buffers on latches.
+## The gf180mcu port for the BOAT
+
+This fork is the design on gf180mcuD with the 9-track cell library, in a 3x1 block (three tiles
+side by side, 1075.76 x 160.72 um, 84% full). It is hardened locally with LibreLane in `harden/`
+(`make harden TAG=w1`, then `make promote RUN=runs/w1`), and the `gds` workflow publishes and
+prechecks the result in `local_build/`.
+
+- The four latch registers of the sample generator are flip-flops here (`CANON_FLOPS` in
+  `src/config.json`; `src/latch_reg.v` still has the latches, now with gf180mcu cells). The
+  latches' half-clock paths miss 36 MHz on gf180mcu; with flip-flops the audio differs by 43 dB
+  below the music (`test/wav/` renders both to WAV files).
+- Timing at 36 MHz: met at the typical corner (25 C, 3.3 V) with 2.1 ns to spare and at the fast
+  corner; not met at the slow corner (125 C, 3.0 V), where the slowest paths need
+  about 47 ns.
+- `TILES=2x2 make harden TAG=h1 OVERLAY=trial_2x2.json` builds it as a 2x2 block (63% full, and
+  10 ns short at the slow corner in place of 20).
+
+The original sky130 (TT08) version was built locally using a [slightly tweaked version of Openlane 2](https://github.com/MichaelBell/openlane2/tree/cts-clock-control) in order to avoid excess clock buffers on latches.
 
 - [Read the documentation for project](docs/info.md)
 

@@ -29,6 +29,13 @@ module tb ();
 
   initial last_sample <= 0;
 
+  // The inputs have a level from the start: an unknown clock edge or input
+  // before the test drives them would put X into the registers that the
+  // design loads rather than resets, and at gate level they would stay X
+  initial begin
+    clk = 0; rst_n = 1; ena = 1; ui_in = 0; uio_in = 0;
+  end
+
 `ifdef GL_TEST
   // In the OL2 version I'm using VPWR and VGND are inout for some reason
   // so must be assigned like this

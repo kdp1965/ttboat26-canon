@@ -13,7 +13,17 @@ module latch_reg #(
     output wire [WIDTH-1:0] data_out
 );
 
-`ifdef SIM
+`ifdef CANON_FLOPS
+    // Flip-flops, not latches: the data is taken at the end of the clock
+    // and every path has the whole clock (the ICE40 builds do the same)
+    reg [WIDTH-1:0] state;
+    always @(posedge clk) begin
+        if (wen) state <= data_in;
+    end
+
+    assign data_out = state;
+
+`elsif SIM
     reg [WIDTH-1:0] state;
     always @(clk or wen or data_in) begin
         if (!clk && wen) state <= data_in;
@@ -21,8 +31,7 @@ module latch_reg #(
 
     assign data_out = state;
 
-`else
-`ifdef ICE40
+`elsif ICE40
     reg [WIDTH-1:0] state;
     always @(posedge clk) begin
         if (wen) state <= data_in;
@@ -34,19 +43,20 @@ module latch_reg #(
     wire clk_b;
     wire gated_clk;
 
-    // Lint for sky130 cells expects power pins, so disable the warning
+    // The gf180mcu 9-track cells: the latches are open while the clock is
+    // low and their word's write enable (taken in the first half) is high.
+    // Lint for the PDK cells expects power pins, so disable the warning
     /* verilator lint_off PINMISSING */
-    sky130_fd_sc_hd__inv_1 CLKINV(.Y(clk_b), .A(clk));
-    sky130_fd_sc_hd__dlclkp_4 CG( .CLK(clk_b), .GCLK(gated_clk), .GATE(wen) );
+    gf180mcu_fd_sc_mcu9t5v0__clkinv_1 CLKINV(.ZN(clk_b), .I(clk));
+    gf180mcu_fd_sc_mcu9t5v0__icgtp_4 CG( .CLK(clk_b), .Q(gated_clk), .E(wen), .TE(1'b0) );
 
     genvar i;
     generate
         for (i = 0; i < WIDTH; i = i+1) begin
-            sky130_fd_sc_hd__dlxtp_1 state (.Q(data_out[i]), .D(data_in[i]), .GATE(gated_clk) );
+            gf180mcu_fd_sc_mcu9t5v0__latq_1 state (.Q(data_out[i]), .D(data_in[i]), .E(gated_clk) );
         end
     endgenerate
     /* verilator lint_on PINMISSING */
-`endif
 `endif
 
 endmodule

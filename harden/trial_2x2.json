@@ -1,0 +1,4 @@
+{
+  "//": "The same design on a 2x2 block (TILES=2x2 make harden TAG=... OVERLAY=trial_2x2.json): run h5, 63% full, slow corner -10 ns",
+  "PL_TARGET_DENSITY_PCT": 60
+}

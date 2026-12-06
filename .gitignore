@@ -17,3 +17,10 @@ test/frame*.png
 *.uf2
 pwm_audio.json
 gds_render_preview*
+test/gl_cells_lib.v
+test/frames_*/
+test/wav/obj_*/
+test/wav/*.wav
+test/results*.xml
+harden/runs
+harden/config_merged.json

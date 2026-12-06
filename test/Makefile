@@ -15,18 +15,32 @@ SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 COMPILE_ARGS    += -DSIM
+# flip-flops in place of the latch registers, as the chip is built (LATCHES=yes: the latches)
+ifneq ($(LATCHES),yes)
+COMPILE_ARGS    += -DCANON_FLOPS
+endif
 
 else
 
 # Gate level simulation:
-SIM_BUILD				= sim_build/gl
+SIM_BUILD				?= sim_build/gl
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DUSE_POWER_PINS
 COMPILE_ARGS    += -DSIM
 COMPILE_ARGS    += -DUNIT_DELAY=\#1
-VERILOG_SOURCES += $(PDK_ROOT)/sky130A/libs.ref/sky130_fd_sc_hd/verilog/primitives.v
-VERILOG_SOURCES += $(PDK_ROOT)/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v
+# The cell library with flip-flops that power up at a random 0 or 1 (gl_cells.py;
+# FFINV=yes: the opposite values): the library's own start as X, and the registers
+# that are loaded, not reset, then stay X in the simulation
+SC = $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu9t5v0/verilog
+ifeq ($(FFINV),yes)
+COMPILE_ARGS    += -DFF_INVERT
+endif
+$(shell python3 $(PWD)/gl_cells.py $(SC)/gf180mcu_fd_sc_mcu9t5v0.v $(PWD)/gl_cells_lib.v > /dev/null)
+VERILOG_SOURCES += $(PWD)/gl_timescale.v
+VERILOG_SOURCES += $(SC)/primitives.v
+VERILOG_SOURCES += $(PWD)/gl_cells_lib.v
+VERILOG_SOURCES += $(PWD)/gl_timescale.v
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
